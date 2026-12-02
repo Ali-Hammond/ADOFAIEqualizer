@@ -73,13 +73,15 @@ jobs:
           git switch --detach FETCH_HEAD
           VERSION=${{ steps.version.outputs.VERSION }}
           cat > Repository.json << EOF
-          [
-            {
-              "Id": "ADOFAIEqualizer",
-              "Version": "${VERSION}",
-              "DownloadUrl": "https://github.com/Ali-Hammond/ADOFAIEqualizer/releases/download/v${VERSION}/ADOFAIEqualizer.zip"
-            }
-          ]
+          {
+            "Releases": [
+              {
+                "Id": "ADOFAIEqualizer",
+                "Version": "${VERSION}",
+                "DownloadUrl": "https://github.com/Ali-Hammond/ADOFAIEqualizer/releases/download/v${VERSION}/ADOFAIEqualizer.zip"
+              }
+            ]
+          }
           EOF
 
       - name: Commit updated Repository.json
