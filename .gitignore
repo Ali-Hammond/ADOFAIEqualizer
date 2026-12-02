@@ -1,0 +1,21 @@
+# Local build script for testing/debugging
+build.sh
+
+# Build output
+src/bin/
+src/obj/
+dist/
+stubs/
+
+# VS / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# dotnet
+*.DotSettings.user
+
+# OS
+.DS_Store
+Thumbs.db

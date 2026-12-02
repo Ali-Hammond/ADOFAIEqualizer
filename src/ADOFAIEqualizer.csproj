@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>ADOFAIEqualizer</AssemblyName>
+    <RootNamespace>ADOFAIEqualizer</RootNamespace>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <Optimize>true</Optimize>
+    <!-- Suppress warnings about missing XML docs and obsolete API -->
+    <NoWarn>1591;0618</NoWarn>
+  </PropertyGroup>
+
+  <!-- Game and UMM DLL references -->
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">/home/ali/.local/share/Steam/steamapps/common/A Dance of Fire and Ice</GameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="UnityEngine">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="RDTools">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/RDTools.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="UnityModManager">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityModManager/UnityModManager.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="0Harmony">
+      <HintPath>$(GameDir)/A Dance of Fire and Ice_Data/Managed/UnityModManager/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

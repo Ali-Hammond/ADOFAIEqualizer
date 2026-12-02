@@ -1,0 +1,93 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # UMM mods target net48
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Checkout game references
+        uses: actions/checkout@v4
+        with:
+          repository: Ali-Hammond/ADOFAIResources
+          ref: main
+          path: game-references
+          ssh-key: ${{ secrets.ADOFAI_RESOURCES_SSH_KEY }}
+          persist-credentials: false
+
+      - name: Extract version from tag
+        id: version
+        shell: bash
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "Expected a version tag such as v1.0.0."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: dotnet build src/ADOFAIEqualizer.csproj -c Release "-p:GameDir=$GITHUB_WORKSPACE/game-references"
+
+      - name: Stage release files
+        run: |
+          mkdir -p dist/ADOFAIEqualizer
+          cp src/bin/Release/net48/ADOFAIEqualizer.dll dist/ADOFAIEqualizer/
+          cp src/Info.json dist/ADOFAIEqualizer/
+
+          # Stamp the correct version into Info.json
+          sed -i 's/"Version": "[^"]*"/"Version": "${{ steps.version.outputs.VERSION }}"/' \
+            dist/ADOFAIEqualizer/Info.json
+
+          cd dist
+          zip -r ADOFAIEqualizer.zip ADOFAIEqualizer/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "ADOFAI Equalizer v${{ steps.version.outputs.VERSION }}"
+          tag_name: ${{ github.ref_name }}
+          files: dist/ADOFAIEqualizer.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Repository.json
+        run: |
+          git fetch origin main
+          git switch --detach FETCH_HEAD
+          VERSION=${{ steps.version.outputs.VERSION }}
+          cat > Repository.json << EOF
+          [
+            {
+              "Id": "ADOFAIEqualizer",
+              "Version": "${VERSION}",
+              "DownloadUrl": "https://github.com/Ali-Hammond/ADOFAIEqualizer/releases/download/v${VERSION}/ADOFAIEqualizer.zip"
+            }
+          ]
+          EOF
+
+      - name: Commit updated Repository.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Repository.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Repository.json for v${{ steps.version.outputs.VERSION }}"
+            git push origin HEAD:main
+          fi
